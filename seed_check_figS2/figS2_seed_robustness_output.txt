@@ -1,16 +1,38 @@
 Reproduction of plot_figS2.ipynb (shuffle 0, other seeds 42): single split 0.8033, 4-fold CV mean 0.8406, Fig S2B box-plot mean 0.8101
 n = 301 brains; N2C 94, SAD 207; always-SAD baseline 0.6877
-master seed entropy: 322818408799241152331631889533192764160
+Cell-type features used: DAT, M/Tc, Pyr, interneuron, motorneuron, unknown, vGluT
+master seed entropy: 160504944949277752278040396916041978942
 
-Over 1000 random seeds:
-  single_split  median 0.820, 95% range 0.738-0.902, min 0.689, max 0.951
+Over 1000 random seed sets (scaler fitted on all brains, as in the notebook):
+  single_split  median 0.820, 95% range 0.738-0.918, min 0.639, max 0.967
   cv4_mean      median 0.827, 95% range 0.811-0.841, min 0.797, max 0.847
-  figS2B_mean   median 0.808, 95% range 0.783-0.838, min 0.748, max 0.857
-  seed-42 4-fold CV mean (0.8406) is at percentile 97.7
+  figS2B_mean   median 0.810, 95% range 0.781-0.838, min 0.764, max 0.863
+  seed-42 4-fold CV mean (0.8406) is at percentile 98.1
 
-Shuffled-label null, 4-fold CV mean over 1000 permutations: mean 0.681, 95th percentile 0.694, max 0.714; p = 0.0010
+Test statistic: median over 20 CV seeds of the 4-fold CV accuracy
+  observed 0.826; labels shuffled across all brains (1000 permutations): mean 0.682, 95th percentile 0.693, max 0.718; p = 0.0010
 
-Feature control (4-fold CV mean, 200 seeds): cell type only 0.723 (0.681-0.725); starter + input only 0.825 (0.804-0.841)
+Same statistic, feature subsets: cell type only 0.724; starter + input only 0.827
+Scaler fitted inside each training fold: 0.824 (scaler on all brains: 0.826)
+
+Rabies strain by source dataset (0 of 13 datasets contain both strains):
+rabies     N2C  SAD  All
+dataset                 
+Beier        0   72   72
+Brown        0   14   14
+Fu           0   16   16
+Gehrlach     0   18   18
+Graham      25    0   25
+Hafner       0    7    7
+Kim2015      0   12   12
+Pouchelon   41    0   41
+Rancz       28    0   28
+Sun          0   28   28
+Takatoh      0   12   12
+Vinograd     0    8    8
+Wee          0   20   20
+All         94  207  301
+No dataset contains both strains: strain and dataset (lab) cannot be separated, and a within-dataset permutation test is not possible.
 
 Brains by cell type and rabies strain:
 rabies       N2C  SAD
@@ -22,3 +44,5 @@ interneuron   66   55
 motorneuron    0   12
 unknown        0   60
 vGluT          0    4
+
+Convergence warnings raised by LinearSVC during the run: 0
