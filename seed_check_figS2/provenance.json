@@ -1,0 +1,12 @@
+{
+  "script": "figS2_seed_robustness.py",
+  "command": "python figS2_seed_robustness.py --repo /mnt/user-data/folders/GitHub/Tran_Van_Minh_et_al_2023 --entropy 322818408799241152331631889533192764160 --out .",
+  "run_date_utc": "2026-12-14T09:00:17+00:00",
+  "git_commit": "d29bfa4353dd0df44afdb5d5ba64bcc26297fed7",
+  "git_uncommitted": "",
+  "master_seed_entropy": "322818408799241152331631889533192764160",
+  "python": "3.10.12",
+  "scikit-learn": "1.7.2",
+  "pandas": "2.3.3",
+  "numpy": "2.2.6"
+}

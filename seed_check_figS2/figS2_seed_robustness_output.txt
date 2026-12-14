@@ -1,0 +1,24 @@
+Reproduction of plot_figS2.ipynb (shuffle 0, other seeds 42): single split 0.8033, 4-fold CV mean 0.8406, Fig S2B box-plot mean 0.8101
+n = 301 brains; N2C 94, SAD 207; always-SAD baseline 0.6877
+master seed entropy: 322818408799241152331631889533192764160
+
+Over 1000 random seeds:
+  single_split  median 0.820, 95% range 0.738-0.902, min 0.689, max 0.951
+  cv4_mean      median 0.827, 95% range 0.811-0.841, min 0.797, max 0.847
+  figS2B_mean   median 0.808, 95% range 0.783-0.838, min 0.748, max 0.857
+  seed-42 4-fold CV mean (0.8406) is at percentile 97.7
+
+Shuffled-label null, 4-fold CV mean over 1000 permutations: mean 0.681, 95th percentile 0.694, max 0.714; p = 0.0010
+
+Feature control (4-fold CV mean, 200 seeds): cell type only 0.723 (0.681-0.725); starter + input only 0.825 (0.804-0.841)
+
+Brains by cell type and rabies strain:
+rabies       N2C  SAD
+cell_type            
+DAT            0    4
+M/Tc           0    8
+Pyr           28   64
+interneuron   66   55
+motorneuron    0   12
+unknown        0   60
+vGluT          0    4
