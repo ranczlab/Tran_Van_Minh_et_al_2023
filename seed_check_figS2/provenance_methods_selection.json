@@ -1,11 +1,11 @@
 {
   "script": "figS2_methods_selection.py",
   "command": "python /mnt/user-data/uploads/Tran_Van_Minh_et_al_2023/seed_check_figS2/figS2_methods_selection.py --repo /mnt/user-data/uploads/Tran_Van_Minh_et_al_2023 --out /home/claude/results/seed_check_figS2_pr3 --git-commit c74835af1457ad9d8a14f37f5ddb735ff75d9572 --entropy 277733325117059701618177108286201941673",
-  "run_date_utc": "2026-12-14T12:38:24+00:00",
+  "run_date_utc": "2026-12-14T13:08:26+00:00",
   "git_commit": "c74835af1457ad9d8a14f37f5ddb735ff75d9572",
   "git_uncommitted": "unknown (run on a copy of the repo)",
   "master_seed_entropy": "277733325117059701618177108286201941673",
-  "figure_cv_seed": 2084008807,
+  "figure_cv_seed": 125637213,
   "python": "3.13.18",
   "scikit-learn": "1.9.1",
   "pandas": "3.0.5",

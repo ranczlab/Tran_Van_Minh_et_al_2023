@@ -12,7 +12,7 @@ B. the accuracy of each of the four test folds (the published Fig S2B showed an
 
 The reported accuracy is the median over 20 cross-validation seeds; the figure shows
 the seed whose mean accuracy is closest to that median. Starter and input numbers
-are scaled on the selected brains. Seeds come from a master seed drawn at run time
+are scaled inside each training fold (for plotting only, on all selected brains). Seeds come from a master seed drawn at run time
 and logged; pass it back with --entropy to reproduce a run.
 
 Usage (from this folder):
@@ -30,8 +30,10 @@ from matplotlib.lines import Line2D
 import numpy as np
 import pandas as pd
 import sklearn
+from sklearn.compose import ColumnTransformer
 from sklearn.exceptions import ConvergenceWarning, FitFailedWarning
 from sklearn.model_selection import StratifiedKFold, cross_val_score
+from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import MinMaxScaler
 from sklearn.svm import LinearSVC
 
@@ -76,16 +78,21 @@ raw = pd.read_hdf(os.path.join(args.repo, "data/external_data/data_log_all.h5"))
 # selection described in the Methods: pyramidal or interneuron starter cells
 d = raw.dropna()
 d = d[d.cell_type.isin(["Pyr", "interneuron"])].reset_index(drop=True)
-d[["starter", "input"]] = MinMaxScaler((0, 1)).fit_transform(d[["starter", "input"]])
+plot_xy = MinMaxScaler((0, 1)).fit_transform(d[["starter", "input"]])   # plotting coordinates only
 cats = pd.Categorical(d.rabies)
 y = pd.Series(cats.codes)
 names = list(cats.categories)                      # ["N2C", "SAD"]
 X = pd.get_dummies(d[["cell_type", "starter", "input"]])
 
 
-def svc(seed=0):
-    # dual=True is the scikit-learn < 1.3 default used when the paper was made
-    return LinearSVC(dual=True, random_state=seed)
+def model(Xm, seed=0):
+    """LinearSVC (dual=True, the scikit-learn < 1.3 default used when the paper was made),
+    with starter and input numbers scaled to 0-1 inside each training fold."""
+    num = [c for c in ("starter", "input") if c in Xm.columns]
+    svc = LinearSVC(dual=True, random_state=seed)
+    if not num:
+        return svc
+    return make_pipeline(ColumnTransformer([("mm", MinMaxScaler((0, 1)), num)], remainder="passthrough"), svc)
 
 
 lines = []
@@ -104,7 +111,7 @@ cv_seeds = [int(c) for c in rng.integers(1, 2**31 - 1, size=args.n_cv_seeds)]
 
 
 def cv_scores(Xm, ym, seed):
-    return cross_val_score(svc(), Xm, ym, cv=StratifiedKFold(4, shuffle=True, random_state=seed))
+    return cross_val_score(model(Xm), Xm, ym, cv=StratifiedKFold(4, shuffle=True, random_state=seed))
 
 
 def stat(Xm, ym):
@@ -128,20 +135,29 @@ fig_seed = cv_seeds[int(np.argmin(np.abs(means - obs)))]
 folds = list(StratifiedKFold(4, shuffle=True, random_state=fig_seed).split(X, y))
 fold_acc, fold_pred = [], []
 for tr, te in folds:
-    clf = svc().fit(X.iloc[tr], y.iloc[tr])
+    clf = model(X).fit(X.iloc[tr], y.iloc[tr])
     pred = clf.predict(X.iloc[te])
     fold_pred.append(pred)
     fold_acc.append(float((pred == y.iloc[te].values).mean()))
 log(f"\nFigure: CV seed {fig_seed}; test-fold accuracies " + ", ".join(f"{a:.3f}" for a in fold_acc)
     + f" (mean {np.mean(fold_acc):.3f})")
+# null for single test folds: the figure's folds with shuffled labels
+fold_null = []
+for _ in range(args.n_perm):
+    yp = pd.Series(rng.permutation(y.values))
+    for tr, te in folds:
+        fold_null.append(model(X).fit(X.iloc[tr], yp.iloc[tr]).score(X.iloc[te], yp.iloc[te]))
+fold_null95 = float(np.quantile(fold_null, 0.95))
+log(f"Single test folds with shuffled labels ({args.n_perm} permutations x 4 folds): mean {np.mean(fold_null):.3f}, "
+    f"95th percentile {fold_null95:.3f}; folds above it: {sum(a > fold_null95 for a in fold_acc)} of 4")
 log(f"Convergence warnings raised by LinearSVC during the run: {n_conv}")
 
 # ---- corrected Fig S2 ----
 # Methods:
-# 1. Brains with pyramidal or interneuron starter cells only, as stated in the Methods; log starter and log input numbers scaled to 0-1 on these brains.
+# 1. Brains with pyramidal or interneuron starter cells only, as stated in the Methods; log starter and log input numbers scaled to 0-1 inside each training fold (plotted on a 0-1 scale of all these brains).
 # 2. Linear support vector classifier of rabies strain from cell type, starter and input numbers, 4-fold stratified cross-validation.
 # 3. A: the four test folds of the cross-validation seed whose mean accuracy is closest to the median over 20 seeds; misclassified brains circled.
-# 4. B: accuracy of each test fold; dashed line, accuracy of always predicting SAD B19; dotted line, 95th percentile of 1000 shuffled-label runs.
+# 4. B: accuracy of each test fold; dashed line, accuracy of always predicting SAD B19; dotted line, 95th percentile of single test-fold accuracies with shuffled labels (1000 permutations, same folds).
 plt.rcParams.update({
     "font.size": 9, "axes.labelsize": 9, "axes.titlesize": 9, "legend.fontsize": 8,
     "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.spines.top": False, "axes.spines.right": False,
@@ -158,7 +174,7 @@ outer = fig.add_gridspec(1, 2, width_ratios=[2.1, 1], wspace=0.32)
 inner = outer[0].subgridspec(2, 2, wspace=0.08, hspace=0.28)
 axA = [fig.add_subplot(inner[i // 2, i % 2]) for i in range(4)]
 axB = fig.add_subplot(outer[1])
-xs, ys = d["starter"].values, d["input"].values
+xs, ys = plot_xy[:, 0], plot_xy[:, 1]
 for k, (ax, (tr, te), pred) in enumerate(zip(axA, folds, fold_pred)):
     yt = y.values[te]
     for c, s in enumerate(names):
@@ -185,15 +201,14 @@ fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.36, 0.985), nc
 axB.scatter(range(1, 5), fold_acc, s=22, color="black", zorder=3)
 axB.hlines(np.mean(fold_acc), 0.6, 4.4, color="black", lw=1.2)
 axB.axhline(baseline, color="#6B6B6B", ls="--", lw=0.9)
-axB.axhline(null95, color="#6B6B6B", ls=":", lw=1.1)
+axB.axhline(fold_null95, color="#6B6B6B", ls=":", lw=1.1)
 axB.text(4.45, baseline - 0.004, f"Always {LAB[names[int(np.argmax(counts))]]}", fontsize=7, color="#6B6B6B", va="top", ha="left")
-axB.text(4.45, null95 + 0.004, "Shuffled labels,\n95th percentile", fontsize=7, color="#6B6B6B", va="bottom", ha="left")
+axB.text(4.45, fold_null95 + 0.004, "Shuffled labels,\n95th percentile", fontsize=7, color="#6B6B6B", va="bottom", ha="left")
 axB.text(4.45, np.mean(fold_acc), "Mean", fontsize=7, va="center", ha="left")
 axB.set_xlim(0.5, 4.5); axB.set_xticks(range(1, 5))
 axB.set_ylim(0.5, 1.0)
 axB.set_xlabel("Test fold"); axB.set_ylabel("Accuracy")
-above = all(a > null95 for a in fold_acc)
-axB.set_title("Every fold above chance" if above else "Test-fold accuracy", fontsize=9)
+axB.set_title("Test-fold accuracy", fontsize=9)
 axB.text(-0.32, 1.06, "B", transform=axB.transAxes, fontsize=10, fontweight="bold")
 fig.savefig(out / "figS2_methods_selection.png")
 

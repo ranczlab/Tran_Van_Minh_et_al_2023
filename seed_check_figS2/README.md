@@ -38,16 +38,17 @@ The full tables are in `figS2_seed_robustness_output.txt`.
 
 ## Methods selection and corrected Fig S2
 
-`figS2_methods_selection.py` repeats the classification on the brains described in the Methods (pyramidal or interneuron starter cells; 213 brains, 94 CVS-N2c and 119 SAD B19), with starter and input numbers scaled on these brains, and draws a corrected Fig S2 (`figS2_methods_selection.png`).
+`figS2_methods_selection.py` repeats the classification on the brains described in the Methods (pyramidal or interneuron starter cells; 213 brains, 94 CVS-N2c and 119 SAD B19), with starter and input numbers scaled inside each training fold, and draws a corrected Fig S2 (`figS2_methods_selection.png`).
 
-- 4-fold CV accuracy: 0.756, median over 20 CV seeds (range 0.728-0.784). Always guessing SAD gives 0.559.
-- Shuffled labels, same statistic: 0.542 on average, 95th percentile 0.578, maximum 0.617 over 1000 permutations; p = 0.001.
+- 4-fold CV accuracy: 0.758, median over 20 CV seeds (range 0.723-0.789). Always guessing SAD gives 0.559.
+- Shuffled labels, same statistic: 0.542 on average, 95th percentile 0.578, maximum 0.615 over 1000 permutations; p = 0.001.
+- In the figure, all four test folds lie above the 95th percentile of single test folds with shuffled labels (0.623).
 - Starter and input counts alone give 0.803; cell type alone gives 0.610.
 - No dataset contains both strains, as for the full set of brains.
 
 ![Corrected Fig S2](figS2_methods_selection.png)
 
-Corrected Fig S2. Linear classification of rabies strain from starter cell type, starter cell number and input cell number, for brains with pyramidal or interneuron starter cells (n = 213 brains; 94 CVS-N2c, 119 SAD B19). Log starter and input numbers are scaled to 0-1. (A) The four test folds of one 4-fold stratified cross-validation, chosen as the one whose mean accuracy is closest to the median over 20 cross-validations. Colour and marker show the rabies strain; circles mark misclassified brains. (B) Accuracy of each test fold (dots) and their mean (line). Dashed line, accuracy of always predicting SAD B19; dotted line, 95th percentile of accuracies with shuffled strain labels (1000 permutations). The published Fig S2B showed a cross-validation inside each test fold instead of the test-fold accuracy.
+Corrected Fig S2. Linear classification of rabies strain from starter cell type, starter cell number and input cell number, for brains with pyramidal or interneuron starter cells (n = 213 brains; 94 CVS-N2c, 119 SAD B19). Log starter and input numbers are scaled to 0-1 within each training fold (plotted on the 0-1 scale of all 213 brains). (A) The four test folds of one 4-fold stratified cross-validation, chosen as the one whose mean accuracy is closest to the median over 20 cross-validations. Colour and marker show the rabies strain; circles mark misclassified brains. (B) Accuracy of each test fold (dots) and their mean (line). Dashed line, accuracy of always predicting SAD B19; dotted line, 95th percentile of single test-fold accuracies with shuffled strain labels (1000 permutations of the same folds). The published Fig S2B showed a cross-validation inside each test fold instead of the test-fold accuracy.
 
 The run's printed output is in `figS2_methods_selection_output.txt` and its provenance in `provenance_methods_selection.json` (Python 3.13, scikit-learn 1.9.1; run on a copy of the repository at the commit given there). To reproduce it, run from this folder:
 

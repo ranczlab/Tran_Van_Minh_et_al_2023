@@ -1,8 +1,8 @@
 Selection as in the Methods (pyramidal or interneuron starter cells): n = 213 brains; N2C 94, SAD 119; always-SAD baseline 0.5587
 master seed entropy: 277733325117059701618177108286201941673
 
-4-fold CV accuracy, median over 20 CV seeds: 0.756 (range 0.728-0.784)
-Labels shuffled across brains (1000 permutations, same statistic): mean 0.542, 95th percentile 0.578, max 0.617; p = 0.0010
+4-fold CV accuracy, median over 20 CV seeds: 0.758 (range 0.723-0.789)
+Labels shuffled across brains (1000 permutations, same statistic): mean 0.542, 95th percentile 0.578, max 0.615; p = 0.0010
 Feature subsets: cell type only 0.610; starter + input only 0.803
 
 Rabies strain by source dataset:
@@ -21,5 +21,6 @@ Sun          0   28   28
 Wee          0   20   20
 All         94  119  213
 
-Figure: CV seed 2084008807; test-fold accuracies 0.741, 0.811, 0.736, 0.736 (mean 0.756)
+Figure: CV seed 125637213; test-fold accuracies 0.796, 0.717, 0.830, 0.698 (mean 0.760)
+Single test folds with shuffled labels (1000 permutations x 4 folds): mean 0.531, 95th percentile 0.623; folds above it: 4 of 4
 Convergence warnings raised by LinearSVC during the run: 0
