@@ -1,6 +1,6 @@
 # Fig S2: does the rabies-strain classifier depend on the random seed?
 
-The Fig S2 notebook (`figures/plot_figS2.ipynb`) sets every random seed to 42. Because 42 is a very common choice, we checked whether the reported classification accuracy (82%, main text) holds for other seeds. It does. The check also showed that strain and source dataset cannot be separated in these data (see Limitations).
+The Fig S2 notebook (`figures/plot_figS2.ipynb`) sets every random seed to 42. Because 42 is a very common choice, we checked whether the reported classification accuracy (82%, main text) holds for other seeds. It does. The check also showed that strain and source dataset cannot be separated in these data, and that the published accuracy was computed on more brains than the Methods describe (see Limitations and Methods selection).
 
 ## What was done
 
@@ -32,15 +32,38 @@ n = 301 brains (94 CVS-N2c, 207 SAD B19). Always guessing SAD gives 0.688.
 ## Limitations
 
 - Every source dataset used one strain only. All CVS-N2c brains come from three datasets (Graham 25, Pouchelon 41, Rancz 28); all SAD B19 brains come from the other ten. The classifier may therefore separate datasets (laboratory, imaging and counting method, brain region, starter cell mix) rather than strains. The shuffled-label test above breaks the link between dataset and label as well, so it does not address this, and a test within datasets is not possible because no dataset contains both strains. The higher input counts of CVS-N2c brains are consistent with a higher trans-synaptic yield of that strain, but these data cannot show it.
-- The paper describes the cell-type feature as pyramidal or interneuron. The notebook uses all seven cell-type labels of the dataset (DAT, M/Tc, Pyr, interneuron, motorneuron, unknown, vGluT). All CVS-N2c brains have pyramidal or interneuron starter cells.
+- The Methods (Section 4.12) state that the classifier used datasets with pyramidal or interneuron starter cells. The notebook uses all 301 brains, including 88 SAD B19 brains with other or unidentified starter cell types (DAT, M/Tc, motorneuron, unknown, vGluT). All CVS-N2c brains have pyramidal or interneuron starter cells. The analysis with the selection described in the Methods is below.
 
 The full tables are in `figS2_seed_robustness_output.txt`.
+
+## Methods selection and corrected Fig S2
+
+`figS2_methods_selection.py` repeats the classification on the brains described in the Methods (pyramidal or interneuron starter cells; 213 brains, 94 CVS-N2c and 119 SAD B19), with starter and input numbers scaled inside each training fold, and draws a corrected Fig S2 (`figS2_methods_selection.png`).
+
+- 4-fold CV accuracy: 0.758, median over 20 CV seeds (range 0.723-0.789). Always guessing SAD gives 0.559.
+- Shuffled labels, same statistic: 0.542 on average, 95th percentile 0.578, maximum 0.615 over 1000 permutations; p = 0.001.
+- In the figure, all four test folds lie above the 95th percentile of single test folds with shuffled labels (0.623).
+- Starter and input counts alone give 0.803; cell type alone gives 0.610.
+- No dataset contains both strains, as for the full set of brains.
+
+![Corrected Fig S2](figS2_methods_selection.png)
+
+Corrected Fig S2. Linear classification of rabies strain from starter cell type, starter cell number and input cell number, for brains with pyramidal or interneuron starter cells (n = 213 brains; 94 CVS-N2c, 119 SAD B19). Log starter and input numbers are scaled to 0-1 within each training fold (plotted on the 0-1 scale of all 213 brains). (A) The four test folds of one 4-fold stratified cross-validation, chosen as the one whose mean accuracy is closest to the median over 20 cross-validations. Colour and marker show the rabies strain; circles mark misclassified brains. (B) Accuracy of each test fold (dots) and their mean (line). Dashed line, accuracy of always predicting SAD B19; dotted line, 95th percentile of single test-fold accuracies with shuffled strain labels (1000 permutations of the same folds). The published Fig S2B showed a cross-validation inside each test fold instead of the test-fold accuracy.
+
+The run's printed output is in `figS2_methods_selection_output.txt` and its provenance in `provenance_methods_selection.json` (Python 3.13, scikit-learn 1.9.1; run on a copy of the repository at the commit given there). To reproduce it, run from this folder:
+
+```
+python figS2_methods_selection.py --entropy 277733325117059701618177108286201941673
+```
+
+This needs scikit-learn, PyTables and matplotlib and takes about 5 minutes.
 
 ## Files
 
 - `figS2_seed_robustness.py`: the analysis.
 - `figS2_seed_robustness_output.txt`: its full printed output for the run above.
-- `provenance.json`: commit, command, package versions and master seed of that run (Python 3.10, scikit-learn 1.7.2, `dual=True` set explicitly to match older scikit-learn defaults).
+- `figS2_methods_selection.py`, `figS2_methods_selection_output.txt`, `figS2_methods_selection.png`, `provenance_methods_selection.json`: the analysis with the Methods selection and the corrected Fig S2 (see above).
+- `provenance.json`: commit, command, package versions and master seed of the seed-robustness run (Python 3.10, scikit-learn 1.7.2, `dual=True` set explicitly to match older scikit-learn defaults).
 
 The per-seed table (`figS2_seed_sweep.csv`) is not committed. To recreate it, and every number above, run from this folder:
 
